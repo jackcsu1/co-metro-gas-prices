@@ -9,3 +9,6 @@ com.mattsgas.mattfetch.plist
 mattfetch.log
 mattfetch.err
 .venv
+node_modules
+package.json
+package-lock.json
