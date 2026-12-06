@@ -199,3 +199,15 @@ jobs:
           git diff --cached --quiet && echo "no change" && exit 0
           git commit -m "Daily observed GasBuddy crawl"
           git push
+
+      # The gas Worker serves a copy of the site, so redeploy it with the new prices.
+      # Commits made with the default token do not start other workflows, so this runs here.
+      - name: Redeploy gas Worker with new prices
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::warning::CLOUDFLARE_API_TOKEN not set; Worker not redeployed."
+            exit 0
+          fi
+          npx --yes wrangler@4 deploy
