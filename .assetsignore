@@ -1,0 +1,11 @@
+.git
+.github
+.gitignore
+.assetsignore
+wrangler.jsonc
+README.md
+mattfetch.py
+com.mattsgas.mattfetch.plist
+mattfetch.log
+mattfetch.err
+.venv
