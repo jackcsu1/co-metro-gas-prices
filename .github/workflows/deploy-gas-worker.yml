@@ -34,3 +34,4 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: e2adddfd3f2ea471317b3a539aa6544c
           command: deploy
+          wranglerVersion: "4"
