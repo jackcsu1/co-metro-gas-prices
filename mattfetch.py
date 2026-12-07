@@ -182,10 +182,27 @@ def push_tape():
          "-m", "MattFetch: observed GasBuddy crawl"],
         check=True,
     )
-    push = subprocess.run(
-        ["git", "-C", str(REPO_DIR), "push", "origin", "HEAD"],
-        capture_output=True, text=True,
-    )
+    # Get any commits that other helpers pushed, then put this commit on top.
+    # Only gas-history.json changes here, so the rebase is normally clean.
+    push = None
+    for attempt in (1, 2):
+        pull = subprocess.run(
+            ["git", "-C", str(REPO_DIR), "-c", "user.name=mattfetch",
+             "-c", "user.email=mattfetch@local",
+             "pull", "--rebase", "--autostash", "origin", "main"],
+            capture_output=True, text=True, env=env,
+        )
+        if pull.returncode != 0:
+            print("pull --rebase failed:", pull.stderr[-300:])
+            subprocess.run(["git", "-C", str(REPO_DIR), "rebase", "--abort"],
+                           check=False, capture_output=True)
+        push = subprocess.run(
+            ["git", "-C", str(REPO_DIR), "push", "origin", "HEAD"],
+            capture_output=True, text=True, env=env,
+        )
+        if push.returncode == 0:
+            break
+        print("push attempt %d failed:" % attempt, push.stderr[-300:])
     # restore clean remote url
     subprocess.run(
         ["git", "-C", str(REPO_DIR), "remote", "set-url", "origin", remote],
