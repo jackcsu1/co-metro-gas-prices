@@ -1,5 +1,5 @@
 /* CO Metro Gas Prices — simple offline-first service worker */
-const CACHE = 'co-gas-v1';
+const CACHE = 'co-gas-v2';
 const PRECACHE = [
   './',
   './index.html',

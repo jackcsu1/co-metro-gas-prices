@@ -56,9 +56,14 @@ function toast(t) {
   el.style.display = "block";
   setTimeout(() => { el.style.display = "none"; }, 2200);
 }
-function isKroger(s) {
+// Matt's own discounts, in dollars per gallon. Prices and ranking use the price after the discount.
+const DISCOUNTS = [
+  { names: ["king soopers", "kroger"], off: 0.03, label: "with card −3¢" },
+  { names: ["shell"], off: 0.03, label: "with Shell discount −3¢" }
+];
+function discountOf(s) {
   const n = (s.name || "").toLowerCase();
-  return n.indexOf("king soopers") !== -1 || n.indexOf("kroger") !== -1;
+  return DISCOUNTS.find((d) => d.names.some((x) => n.indexOf(x) !== -1)) || null;
 }
 function rawPrice(s) {
   const v = s[grade];
@@ -67,7 +72,8 @@ function rawPrice(s) {
 function priceOf(s) {
   const v = rawPrice(s);
   if (v == null || !isFinite(v)) return null;
-  return isKroger(s) ? +(v - 0.03).toFixed(2) : v;
+  const d = discountOf(s);
+  return d ? +(v - d.off).toFixed(2) : v;
 }
 function haversine(a, b) {
   const R = 3958.8, toR = (d) => d * Math.PI / 180;
@@ -327,10 +333,10 @@ function render() {
         wrap.innerHTML = priceHtml(priceOf(s));
         right.appendChild(wrap.firstChild);
       }
-      if (isKroger(s) && rawPrice(s) != null) {
+      if (discountOf(s) && rawPrice(s) != null) {
         const b = document.createElement("span");
         b.className = "board";
-        b.textContent = "board $" + rawPrice(s).toFixed(2) + ", with card −3¢";
+        b.textContent = "board $" + rawPrice(s).toFixed(2) + ", " + discountOf(s).label;
         right.appendChild(b);
       }
       el.appendChild(copy);
